@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
   title: 'Password Checker',
-  description: 'An AI-powered password strength checker.',
+  description: 'A Password checker application.',
 };
 
 export default function RootLayout({
