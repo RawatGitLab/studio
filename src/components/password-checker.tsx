@@ -26,7 +26,7 @@ const getStrengthProps = (
 ): { color: string; value: number; label: string } => {
   let score = 0;
   if (password.length >= 8) score++;
-  if (/[A-Z]/.test(password)) score++;
+  if ((password.match(/[A-Z]/g) || []).length >= 2) score++;
   if (/[a-z]/.test(password)) score++;
   if (/\d/.test(password)) score++;
   if (/[!@#$%^&*]/.test(password)) score++;
@@ -84,7 +84,7 @@ export default function PasswordChecker() {
 
   const requirements = {
     length: password.length >= 8,
-    uppercase: /[A-Z]/.test(password),
+    uppercase: (password.match(/[A-Z]/g) || []).length >= 2,
     lowercase: /[a-z]/.test(password),
     number: /\d/.test(password),
     special: /[!@#$%^&*]/.test(password),
@@ -135,7 +135,7 @@ export default function PasswordChecker() {
                 <h3 className="font-semibold text-md mb-2">Password Requirements</h3>
                 <div className="flex flex-col gap-1.5">
                     <PasswordRequirement isMet={requirements.length}>At least 8 characters</PasswordRequirement>
-                    <PasswordRequirement isMet={requirements.uppercase}>At least one uppercase letter</PasswordRequirement>
+                    <PasswordRequirement isMet={requirements.uppercase}>At least two uppercase letters</PasswordRequirement>
                     <PasswordRequirement isMet={requirements.lowercase}>At least one lowercase letter</PasswordRequirement>
                     <PasswordRequirement isMet={requirements.number}>At least one number</PasswordRequirement>
                     <PasswordRequirement isMet={requirements.special}>At least one special character (!@#$%^&*)</PasswordRequirement>
