@@ -34,19 +34,21 @@ const getStrengthProps = (
   if (password.length === 0) {
      return { color: 'bg-muted', value: 0, label: 'Enter a password' };
   }
+  
+  const value = Math.round((score / 5) * 100);
 
   if (password.length < 8) {
-    return { color: 'bg-strength-weak', value: (score / 5) * 100, label: 'Weak' };
+    return { color: 'bg-strength-weak', value, label: 'Weak' };
   }
 
   switch (score) {
     case 5:
-      return { color: 'bg-strength-strong', value: 100, label: 'Strong' };
+      return { color: 'bg-strength-strong', value, label: 'Strong' };
     case 4:
     case 3:
-      return { color: 'bg-strength-moderate', value: 66, label: 'Moderate' };
+      return { color: 'bg-strength-moderate', value, label: 'Moderate' };
     default:
-      return { color: 'bg-strength-weak', value: 33, label: 'Weak' };
+      return { color: 'bg-strength-weak', value, label: 'Weak' };
   }
 };
 
@@ -144,6 +146,7 @@ export default function PasswordChecker() {
             <div className="flex flex-col justify-center">
                  <div className="mb-2 flex items-center justify-between">
                     <span className="text-sm font-medium">Strength: {strengthProps.label}</span>
+                    {password.length > 0 && <span className="text-sm font-medium text-muted-foreground">{strengthProps.value}%</span>}
                 </div>
                 <Progress
                     value={strengthProps.value}
