@@ -21,8 +21,6 @@ import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 
-type Strength = 'weak' | 'moderate' | 'strong' | undefined;
-
 const getStrengthProps = (
   password: string
 ): { color: string; value: number; label: string } => {
