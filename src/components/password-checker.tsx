@@ -134,12 +134,16 @@ export default function PasswordChecker() {
       return;
     }
 
-    feedbackTimeoutRef.current = setTimeout(() => {
-      startFeedbackTransition(async () => {
-        const result = await getRealtimeFeedback(newPassword);
-        setRealtimeFeedback(result);
-      });
-    }, 300);
+    if (newPassword.length >= 8) {
+      feedbackTimeoutRef.current = setTimeout(() => {
+        startFeedbackTransition(async () => {
+          const result = await getRealtimeFeedback(newPassword);
+          setRealtimeFeedback(result);
+        });
+      }, 300);
+    } else {
+      setRealtimeFeedback(null);
+    }
 
     evaluationTimeoutRef.current = setTimeout(() => {
       startEvaluationTransition(async () => {
