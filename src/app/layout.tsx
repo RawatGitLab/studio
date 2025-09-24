@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'Passage Inspector',
+  title: 'Password Checker',
   description: 'An AI-powered password strength checker.',
 };
 

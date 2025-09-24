@@ -100,7 +100,7 @@ export default function PasswordChecker() {
             <Shield className="h-6 w-6" />
           </div>
           <CardTitle className="font-headline text-2xl">
-            Passage Inspector
+            Password Checker
           </CardTitle>
         </div>
         <CardDescription>
