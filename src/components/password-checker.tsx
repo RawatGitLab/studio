@@ -128,12 +128,12 @@ export default function PasswordChecker() {
     if (feedbackTimeoutRef.current) clearTimeout(feedbackTimeoutRef.current);
     if (evaluationTimeoutRef.current) clearTimeout(evaluationTimeoutRef.current);
 
-    if (!newPassword) {
+    if (newPassword.length < 8) {
       setEvaluation(null);
       setRealtimeFeedback(null);
-      return;
+      if(newPassword.length === 0) return;
     }
-
+    
     if (newPassword.length >= 8) {
       feedbackTimeoutRef.current = setTimeout(() => {
         startFeedbackTransition(async () => {
@@ -141,25 +141,23 @@ export default function PasswordChecker() {
           setRealtimeFeedback(result);
         });
       }, 300);
-    } else {
-      setRealtimeFeedback(null);
-    }
 
-    evaluationTimeoutRef.current = setTimeout(() => {
-      startEvaluationTransition(async () => {
-        const result = await getStrengthEvaluation(newPassword);
-        if (result) {
-          setEvaluation(result);
-        } else if (newPassword) {
-          toast({
-            variant: 'destructive',
-            title: 'Error',
-            description:
-              'Could not evaluate password strength. Please try again later.',
-          });
-        }
-      });
-    }, 700);
+      evaluationTimeoutRef.current = setTimeout(() => {
+        startEvaluationTransition(async () => {
+          const result = await getStrengthEvaluation(newPassword);
+          if (result) {
+            setEvaluation(result);
+          } else if (newPassword) {
+            toast({
+              variant: 'destructive',
+              title: 'Error',
+              description:
+                'Could not evaluate password strength. Please try again later.',
+            });
+          }
+        });
+      }, 700);
+    }
   };
 
   useEffect(() => {
