@@ -128,11 +128,9 @@ export default function PasswordChecker() {
     if (feedbackTimeoutRef.current) clearTimeout(feedbackTimeoutRef.current);
     if (evaluationTimeoutRef.current) clearTimeout(evaluationTimeoutRef.current);
 
-    if (newPassword.length < 8) {
-      setEvaluation(null);
-      setRealtimeFeedback(null);
-      if(newPassword.length === 0) return;
-    }
+    setEvaluation(null);
+    setRealtimeFeedback(null);
+    if (newPassword.length === 0) return;
     
     if (newPassword.length >= 8) {
       feedbackTimeoutRef.current = setTimeout(() => {
@@ -177,6 +175,16 @@ export default function PasswordChecker() {
     lowercase: /[a-z]/.test(password),
     number: /\d/.test(password),
     special: /[!@#$%^&*]/.test(password),
+  };
+
+  const getFeedbackPlaceholder = () => {
+    if (password.length > 0 && password.length < 8) {
+      const remaining = 8 - password.length;
+      return `Add ${remaining} more character${
+        remaining > 1 ? 's' : ''
+      } to get an AI review.`;
+    }
+    return 'AI feedback will appear here as you type.';
   };
 
   return (
@@ -227,8 +235,7 @@ export default function PasswordChecker() {
             <Sparkles className="h-4 w-4 text-accent" />
           )}
           <span className="transition-opacity duration-300 opacity-90">
-            {realtimeFeedback?.feedback ||
-              'AI feedback will appear here as you type.'}
+            {realtimeFeedback?.feedback || getFeedbackPlaceholder()}
           </span>
         </div>
 
