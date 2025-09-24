@@ -26,10 +26,9 @@ import {
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
-import { getRealtimeFeedback, getStrengthEvaluation } from '@/app/actions';
+import { getStrengthEvaluation } from '@/app/actions';
 import { cn } from '@/lib/utils';
 import type { EvaluatePasswordStrengthOutput } from '@/ai/flows/password-strength-evaluation';
-import type { PasswordFeedbackOutput } from '@/ai/flows/real-time-password-feedback';
 import { useToast } from '@/hooks/use-toast';
 
 type Strength = 'weak' | 'moderate' | 'strong' | undefined;
@@ -111,35 +110,22 @@ export default function PasswordChecker() {
   const [showPassword, setShowPassword] = useState(false);
   const [evaluation, setEvaluation] =
     useState<EvaluatePasswordStrengthOutput | null>(null);
-  const [realtimeFeedback, setRealtimeFeedback] =
-    useState<PasswordFeedbackOutput | null>(null);
 
   const [isEvaluating, startEvaluationTransition] = useTransition();
-  const [isGettingFeedback, startFeedbackTransition] = useTransition();
 
   const { toast } = useToast();
   const evaluationTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const feedbackTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newPassword = e.target.value;
     setPassword(newPassword);
 
-    if (feedbackTimeoutRef.current) clearTimeout(feedbackTimeoutRef.current);
     if (evaluationTimeoutRef.current) clearTimeout(evaluationTimeoutRef.current);
 
     if (newPassword.length < 8) {
       setEvaluation(null);
-      setRealtimeFeedback(null);
       return;
     }
-    
-    feedbackTimeoutRef.current = setTimeout(() => {
-      startFeedbackTransition(async () => {
-        const result = await getRealtimeFeedback(newPassword);
-        setRealtimeFeedback(result);
-      });
-    }, 300);
 
     evaluationTimeoutRef.current = setTimeout(() => {
       startEvaluationTransition(async () => {
@@ -160,7 +146,6 @@ export default function PasswordChecker() {
 
   useEffect(() => {
     return () => {
-      if (feedbackTimeoutRef.current) clearTimeout(feedbackTimeoutRef.current);
       if (evaluationTimeoutRef.current)
         clearTimeout(evaluationTimeoutRef.current);
     };
@@ -173,18 +158,8 @@ export default function PasswordChecker() {
     length: password.length >= 8,
     uppercase: /[A-Z]/.test(password),
     lowercase: /[a-z]/.test(password),
-    number: /\d/.test(password),
+    number: /\d]/.test(password),
     special: /[!@#$%^&*]/.test(password),
-  };
-
-  const getFeedbackPlaceholder = () => {
-    if (password.length > 0 && password.length < 8) {
-      const remaining = 8 - password.length;
-      return `Add ${remaining} more character${
-        remaining > 1 ? 's' : ''
-      } to get an AI review.`;
-    }
-    return 'AI feedback will appear here as you type.';
   };
 
   return (
@@ -228,17 +203,6 @@ export default function PasswordChecker() {
           </Button>
         </div>
 
-        <div className="min-h-[2rem] text-sm text-accent-foreground flex items-center gap-2">
-          {isGettingFeedback && !realtimeFeedback ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Sparkles className="h-4 w-4 text-accent" />
-          )}
-          <span className="transition-opacity duration-300 opacity-90">
-            {realtimeFeedback?.feedback || getFeedbackPlaceholder()}
-          </span>
-        </div>
-
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <h3 className="font-semibold text-md mb-2">Password Requirements</h3>
@@ -252,7 +216,7 @@ export default function PasswordChecker() {
             </div>
             <div className="flex flex-col justify-center">
                  <div className="mb-2 flex items-center justify-between">
-                    <span className="text-sm font-medium">Strength: {password ? (isEvaluating && !evaluation ? 'Evaluating...' : strengthProps.label) : 'N/A'}</span>
+                    <span className="text-sm font-medium">Strength: {password.length >=8 ? (isEvaluating && !evaluation ? 'Evaluating...' : strengthProps.label) : 'Enter 8+ characters'}</span>
                     {isEvaluating && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
                 </div>
                 <Progress
