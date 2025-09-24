@@ -1,17 +1,12 @@
 'use client';
 
-import { useState, useTransition, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import {
-  BookText,
   CheckCircle2,
   Circle,
   Eye,
   EyeOff,
-  KeyRound,
-  Loader2,
-  Palette,
   Shield,
-  Sparkles,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -19,68 +14,42 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
-import { Separator } from '@/components/ui/separator';
-import { getStrengthEvaluation } from '@/app/actions';
 import { cn } from '@/lib/utils';
-import type { EvaluatePasswordStrengthOutput } from '@/ai/flows/password-strength-evaluation';
-import { useToast } from '@/hooks/use-toast';
 
 type Strength = 'weak' | 'moderate' | 'strong' | undefined;
 
 const getStrengthProps = (
-  strength: Strength
+  password: string
 ): { color: string; value: number; label: string } => {
-  switch (strength) {
-    case 'strong':
+  let score = 0;
+  if (password.length >= 8) score++;
+  if (/[A-Z]/.test(password)) score++;
+  if (/[a-z]/.test(password)) score++;
+  if (/\d/.test(password)) score++;
+  if (/[!@#$%^&*]/.test(password)) score++;
+
+  if (password.length === 0) {
+     return { color: 'bg-muted', value: 0, label: 'Enter a password' };
+  }
+
+  if (password.length < 8) {
+    return { color: 'bg-strength-weak', value: (score / 5) * 100, label: 'Weak' };
+  }
+
+  switch (score) {
+    case 5:
       return { color: 'bg-strength-strong', value: 100, label: 'Strong' };
-    case 'moderate':
+    case 4:
+    case 3:
       return { color: 'bg-strength-moderate', value: 66, label: 'Moderate' };
-    case 'weak':
-      return { color: 'bg-strength-weak', value: 33, label: 'Weak' };
     default:
-      return { color: 'bg-muted', value: 0, label: 'Enter a password' };
+      return { color: 'bg-strength-weak', value: 33, label: 'Weak' };
   }
-};
-
-const MetricDisplay = ({
-  icon: Icon,
-  title,
-  score,
-  maxScore = 10,
-}: {
-  icon: React.ElementType;
-  title: string;
-  score: number;
-  maxScore?: number;
-}) => {
-  const percentage = (score / maxScore) * 100;
-  let color = 'bg-strength-weak';
-  if (percentage > 66) {
-    color = 'bg-strength-strong';
-  } else if (percentage > 33) {
-    color = 'bg-strength-moderate';
-  }
-
-  return (
-    <div className="flex flex-col gap-2 rounded-lg bg-secondary p-4">
-      <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-        <Icon className="h-4 w-4" />
-        <span>{title}</span>
-      </div>
-      <div className="flex items-center gap-2">
-        <Progress value={percentage} className={cn('h-2', color)} />
-        <span className="text-sm font-semibold text-foreground">
-          {score}/{maxScore}
-        </span>
-      </div>
-    </div>
-  );
 };
 
 const PasswordRequirement = ({
@@ -108,57 +77,18 @@ const PasswordRequirement = ({
 export default function PasswordChecker() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [evaluation, setEvaluation] =
-    useState<EvaluatePasswordStrengthOutput | null>(null);
-
-  const [isEvaluating, startEvaluationTransition] = useTransition();
-
-  const { toast } = useToast();
-  const evaluationTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const newPassword = e.target.value;
-    setPassword(newPassword);
-
-    if (evaluationTimeoutRef.current) clearTimeout(evaluationTimeoutRef.current);
-
-    if (newPassword.length < 8) {
-      setEvaluation(null);
-      return;
-    }
-
-    evaluationTimeoutRef.current = setTimeout(() => {
-      startEvaluationTransition(async () => {
-        const result = await getStrengthEvaluation(newPassword);
-        if (result) {
-          setEvaluation(result);
-        } else if (newPassword) {
-          toast({
-            variant: 'destructive',
-            title: 'Error',
-            description:
-              'Could not evaluate password strength. Please try again later.',
-          });
-        }
-      });
-    }, 700);
+    setPassword(e.target.value);
   };
 
-  useEffect(() => {
-    return () => {
-      if (evaluationTimeoutRef.current)
-        clearTimeout(evaluationTimeoutRef.current);
-    };
-  }, []);
-
-  const strength = evaluation?.strength.toLowerCase() as Strength;
-  const strengthProps = getStrengthProps(strength);
+  const strengthProps = getStrengthProps(password);
 
   const requirements = {
     length: password.length >= 8,
     uppercase: /[A-Z]/.test(password),
     lowercase: /[a-z]/.test(password),
-    number: /\d]/.test(password),
+    number: /\d/.test(password),
     special: /[!@#$%^&*]/.test(password),
   };
 
@@ -174,8 +104,7 @@ export default function PasswordChecker() {
           </CardTitle>
         </div>
         <CardDescription>
-          Enter a password below to evaluate its strength using AI. Your
-          password is not stored.
+          Enter a password below to evaluate its strength.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
@@ -216,54 +145,15 @@ export default function PasswordChecker() {
             </div>
             <div className="flex flex-col justify-center">
                  <div className="mb-2 flex items-center justify-between">
-                    <span className="text-sm font-medium">Strength: {password.length >=8 ? (isEvaluating && !evaluation ? 'Evaluating...' : strengthProps.label) : 'Enter 8+ characters'}</span>
-                    {isEvaluating && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
+                    <span className="text-sm font-medium">Strength: {strengthProps.label}</span>
                 </div>
                 <Progress
-                    value={password ? strengthProps.value : 0}
-                    className={cn('h-3 transition-all duration-500', password ? strengthProps.color : 'bg-muted')}
+                    value={strengthProps.value}
+                    className={cn('h-3 transition-all duration-500', strengthProps.color)}
                 />
             </div>
         </div>
-
-        {evaluation && (
-          <div className="flex flex-col gap-4 animate-in fade-in-0 duration-500">
-            <Separator />
-            <h3 className="font-semibold text-lg">Strength Breakdown</h3>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <MetricDisplay
-                icon={KeyRound}
-                title="Length"
-                score={evaluation.lengthScore}
-              />
-              <MetricDisplay
-                icon={Palette}
-                title="Character Variety"
-                score={evaluation.characterVarietyScore}
-              />
-              <MetricDisplay
-                icon={BookText}
-                title="Dictionary Words"
-                score={evaluation.dictionaryWordScore}
-              />
-            </div>
-            <div>
-              <h3 className="font-semibold text-lg mb-2">
-                Suggestions for Improvement
-              </h3>
-              <p className="text-sm text-muted-foreground bg-secondary p-4 rounded-lg">
-                {evaluation.feedback}
-              </p>
-            </div>
-          </div>
-        )}
       </CardContent>
-      <CardFooter>
-        <p className="text-xs text-muted-foreground">
-          This tool uses a generative AI model to evaluate password strength.
-          The evaluation is for informational purposes only.
-        </p>
-      </CardFooter>
     </Card>
   );
 }
